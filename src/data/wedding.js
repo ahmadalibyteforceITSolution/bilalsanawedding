@@ -17,8 +17,6 @@ export const WEDDING_DATA = {
   countdownTarget: '2027-01-01T19:00:00+05:00',
   // Optional: drop your own MP3 in public/music.mp3 and set customMusicUrl: '/music.mp3'
   customMusicUrl: '',
-  // Optional: add a WhatsApp number (international format without +, e.g. '923001234567') to send RSVPs directly
-  rsvpWhatsappNumber: '',
   events: [
     {
       id: 'mehndi',

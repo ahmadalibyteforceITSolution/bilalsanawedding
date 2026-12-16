@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Volume2, VolumeX, RotateCcw, Share2 } from 'lucide-react';
+import { Volume2, VolumeX, RotateCcw, Share2, Download, Check } from 'lucide-react';
 import { WEDDING_DATA, getVisibleEvents } from './data/wedding';
 import { weddingAudio } from './utils/ambientMusic';
+import { downloadInvitationCard } from './utils/downloadCard';
 import GatefoldCover from './components/GatefoldCover';
 import HeroArch from './components/HeroArch';
 import Countdown from './components/Countdown';
 import EventCard from './components/EventCard';
-import RsvpSection from './components/RsvpSection';
 import GuestLinksModal from './components/GuestLinksModal';
 import { GoldDivider } from './components/MehraabOrnaments';
 
@@ -15,6 +15,8 @@ export default function App() {
   const [isOpen, setIsOpen] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const [linksModalOpen, setLinksModalOpen] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
 
   const visibleEvents = useMemo(() => getVisibleEvents(WEDDING_DATA.events), []);
 
@@ -28,11 +30,9 @@ export default function App() {
   const handleOpenGatefold = async () => {
     if (isOpening || isOpen) return;
     setIsOpening(true);
-    // Start gentle ambient wedding music on user gesture
     const started = await weddingAudio.start();
     if (started) setMusicOn(true);
 
-    // Wait for the 3D gatefold doors to swing open before removing overlay
     window.setTimeout(() => {
       setIsOpen(true);
       setIsOpening(false);
@@ -50,6 +50,18 @@ export default function App() {
     setMusicOn(playing);
   };
 
+  const handleDownloadCard = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      await downloadInvitationCard(visibleEvents);
+      setDownloaded(true);
+      window.setTimeout(() => setDownloaded(false), 2600);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div className="wedding-shell">
       {/* Interactive Mehraab Silk-Tassel Gatefold Cover */}
@@ -59,18 +71,34 @@ export default function App() {
         onOpen={handleOpenGatefold}
       />
 
-      {/* Floating Music Control */}
+      {/* Floating Top Controls (Download Card + Music) */}
       {isOpen && (
-        <button
-          type="button"
-          className={`floating-music-btn ${musicOn ? 'is-playing' : ''}`}
-          onClick={handleToggleMusic}
-          aria-label={musicOn ? 'Mute wedding music' : 'Play wedding music'}
-          title={musicOn ? 'Mute music' : 'Play music'}
-        >
-          {musicOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
-          <span className="music-label">{musicOn ? 'Music On' : 'Play Music'}</span>
-        </button>
+        <div className="floating-top-controls">
+          <button
+            type="button"
+            className="floating-music-btn"
+            onClick={handleDownloadCard}
+            disabled={downloading}
+            aria-label="Download wedding invitation card"
+            title="Download Invitation Card"
+          >
+            {downloaded ? <Check size={17} /> : <Download size={17} />}
+            <span className="music-label">
+              {downloaded ? 'Saved!' : downloading ? 'Saving...' : 'Download Card'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className={`floating-music-btn ${musicOn ? 'is-playing' : ''}`}
+            onClick={handleToggleMusic}
+            aria-label={musicOn ? 'Mute wedding music' : 'Play wedding music'}
+            title={musicOn ? 'Mute music' : 'Play music'}
+          >
+            {musicOn ? <Volume2 size={17} /> : <VolumeX size={17} />}
+            <span className="music-label">{musicOn ? 'Music On' : 'Play Music'}</span>
+          </button>
+        </div>
       )}
 
       {/* Main Invitation Canvas */}
@@ -100,7 +128,7 @@ export default function App() {
           <GoldDivider />
         </section>
 
-        {/* Family & Warm Note */}
+        {/* Family Blessing & Download Invitation Card */}
         <section className="section-container blessing-section">
           <div className="blessing-box">
             <p className="blessing-arabic" lang="ar" dir="rtl">
@@ -111,13 +139,32 @@ export default function App() {
               goodness.”
             </p>
             <p className="blessing-family">
-              With love &amp; prayers — <strong>The Family of Mr. &amp; Mrs. Akhtar Bhutta (Late)</strong>
+              With love &amp; prayers —{' '}
+              <strong>The Family of Mr. &amp; Mrs. Akhtar Bhutta (Late)</strong>
             </p>
+
+            <div className="download-card-cta">
+              <button
+                type="button"
+                className="btn-download-card"
+                onClick={handleDownloadCard}
+                disabled={downloading}
+              >
+                {downloaded ? <Check size={17} /> : <Download size={17} />}
+                <span>
+                  {downloaded
+                    ? 'Invitation Card Downloaded'
+                    : downloading
+                      ? 'Preparing Card...'
+                      : 'Download Invitation Card'}
+                </span>
+              </button>
+              <p className="download-card-note">
+                Saves a high-resolution invitation image to your device for easy sharing
+              </p>
+            </div>
           </div>
         </section>
-
-        {/* RSVP Section */}
-        <RsvpSection visibleEvents={visibleEvents} />
 
         {/* Footer */}
         <footer className="invitation-footer">
@@ -125,6 +172,16 @@ export default function App() {
           <p className="footer-names">M. Bilal &amp; Sana Nazeer · January 2027 · Lahore</p>
 
           <div className="footer-tools">
+            <button
+              type="button"
+              className="footer-tool-btn"
+              onClick={handleDownloadCard}
+              disabled={downloading}
+            >
+              <Download size={14} />
+              <span>Download Card</span>
+            </button>
+
             <button
               type="button"
               className="footer-tool-btn"
