@@ -57,11 +57,12 @@ export default function App() {
     weddingAudio.toggle();
   };
 
-  const handleDownloadCard = async () => {
+  const handleDownloadCard = async (eventsOverride = null) => {
     if (downloading) return;
     setDownloading(true);
     try {
-      const result = await downloadInvitationCard(visibleEvents);
+      const targetEvents = Array.isArray(eventsOverride) ? eventsOverride : visibleEvents;
+      const result = await downloadInvitationCard(targetEvents);
       if (result && result.method === 'preview') {
         setCardPreview(result);
       } else if (result && result.method !== 'cancelled') {
@@ -142,7 +143,12 @@ export default function App() {
 
           <div className={`events-grid events-count-${visibleEvents.length}`}>
             {visibleEvents.map((event, idx) => (
-              <EventCard key={event.id} event={event} index={idx} />
+              <EventCard
+                key={event.id}
+                event={event}
+                index={idx}
+                onDownloadSingle={(ev) => handleDownloadCard([ev])}
+              />
             ))}
           </div>
 

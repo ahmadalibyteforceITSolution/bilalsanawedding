@@ -48,7 +48,7 @@ export const WEDDING_DATA = {
       isoEnd: '20270102T160000',
       accent: 'barat',
       schedule: [
-        { label: 'Sehrabandi', time: '11:30 AM' },
+        { label: 'Sehrabandi (at Home)', time: '11:30 AM' },
         { label: 'Departure', time: '1:00 PM' },
         { label: 'Lunch', time: '2:00 PM' },
       ],

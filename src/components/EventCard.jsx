@@ -1,8 +1,8 @@
 import React from 'react';
-import { Calendar, Clock, MapPin, Navigation, CalendarPlus } from 'lucide-react';
+import { Calendar, Clock, MapPin, Navigation, CalendarPlus, Download } from 'lucide-react';
 import { downloadCalendarFile } from '../data/wedding';
 
-export default function EventCard({ event, index }) {
+export default function EventCard({ event, index, onDownloadSingle }) {
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     event.mapsQuery
   )}`;
@@ -84,6 +84,17 @@ export default function EventCard({ event, index }) {
           <span>Save Date</span>
         </button>
       </div>
+
+      {onDownloadSingle && (
+        <button
+          type="button"
+          className="btn-card-download-single"
+          onClick={() => onDownloadSingle(event)}
+        >
+          <Download size={14} />
+          <span>Download {event.title} Card</span>
+        </button>
+      )}
     </article>
   );
 }

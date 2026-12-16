@@ -3,13 +3,8 @@ import { ChevronDown } from 'lucide-react';
 import { MarbleArchArtwork } from './MehraabOrnaments';
 import { WEDDING_DATA } from '../data/wedding';
 
-export default function HeroArch({ visibleEvents }) {
-  const dateDisplay =
-    visibleEvents.length === 1
-      ? visibleEvents[0].date.toUpperCase()
-      : visibleEvents.length === 2
-        ? `${visibleEvents[0].date.split(' ')[0]} & ${visibleEvents[1].date.toUpperCase()}`
-        : WEDDING_DATA.dateRange.toUpperCase();
+export default function HeroArch() {
+  const dateDisplay = WEDDING_DATA.dateRange.toUpperCase();
 
   return (
     <section className="hero-section" id="top">
