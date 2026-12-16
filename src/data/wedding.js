@@ -15,6 +15,8 @@ export const WEDDING_DATA = {
   city: 'Lahore, Pakistan',
   // ISO target for countdown (Rasm-e-Hina start, PKT +05:00)
   countdownTarget: '2027-01-01T19:00:00+05:00',
+  // Optional: drop your own MP3 in public/music.mp3 and set customMusicUrl: '/music.mp3'
+  customMusicUrl: '',
   // Optional: add a WhatsApp number (international format without +, e.g. '923001234567') to send RSVPs directly
   rsvpWhatsappNumber: '',
   events: [
@@ -30,7 +32,7 @@ export const WEDDING_DATA = {
       isoEnd: '20270101T220000',
       accent: 'mehndi',
       schedule: [
-        { label: 'Ceremony & Dinner', time: '7:00 PM – 10:00 PM' },
+        { label: 'Timings', time: '7:00 PM – 10:00 PM' },
       ],
       venueName: 'Oralia Event Complex',
       venueAddress: 'Raiwind Road, near BNU Adda Plot, Lahore',

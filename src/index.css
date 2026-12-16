@@ -17,8 +17,8 @@
   --border-gold: rgba(183, 141, 68, 0.32);
   --shadow-soft: 0 18px 48px rgba(74, 49, 24, 0.08);
   --font-serif: 'Cormorant Garamond', Georgia, serif;
-  --font-script: 'Great Vibes', cursive;
-  --font-arabic: 'Amiri', serif;
+  --font-script: 'Great Vibes', 'Cormorant Garamond', Georgia, serif;
+  --font-arabic: 'Amiri', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -410,7 +410,7 @@ body {
   position: relative;
   z-index: 2;
   width: 100%;
-  padding: 15.5% 15% 0;
+  padding: 21% 20% 0;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -418,30 +418,32 @@ body {
 }
 
 .hero-bismillah {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-family: var(--font-arabic);
-  font-size: clamp(1.15rem, 3.2vw, 1.48rem);
+  font-size: clamp(0.95rem, 2.5vw, 1.24rem);
   color: #8f6a2d;
   letter-spacing: 0.02em;
 }
 
 .hero-hosts {
   margin: 0;
+  max-width: 245px;
   font-family: var(--font-serif);
-  font-size: clamp(0.92rem, 2.5vw, 1.1rem);
+  font-size: clamp(0.82rem, 2.1vw, 0.96rem);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  line-height: 1.35;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--maroon-royal);
 }
 
 .hero-invite-copy {
-  margin: 6px 0 14px;
-  max-width: 300px;
+  margin: 6px 0 10px;
+  max-width: 265px;
   font-family: var(--font-serif);
-  font-size: clamp(0.92rem, 2.4vw, 1.04rem);
+  font-size: clamp(0.88rem, 2.2vw, 0.98rem);
   font-style: italic;
-  line-height: 1.42;
+  line-height: 1.38;
   color: var(--ink-secondary);
 }
 
@@ -822,12 +824,13 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 10px 12px;
+  gap: 6px;
+  padding: 10px 10px;
   border-radius: 999px;
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   transition: all 0.2s ease;

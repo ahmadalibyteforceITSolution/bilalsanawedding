@@ -85,7 +85,7 @@ export default function App() {
           <h2 className="section-title">The Celebrations</h2>
           <p className="section-subtitle">
             {visibleEvents.length === 3
-              ? 'Three cherished evenings of tradition, joy, and togetherness.'
+              ? 'Three cherished celebrations of tradition, joy, and togetherness.'
               : `We warmly look forward to celebrating with you at ${visibleEvents
                   .map((e) => e.title)
                   .join(' & ')}.`}

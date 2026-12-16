@@ -2,6 +2,8 @@
 // Supports dropping your own `public/music.mp3` (e.g. Ranjha or instrumental)
 // and falls back to a gentle, warm synthesized Raag-inspired ambient melody.
 
+import { WEDDING_DATA } from '../data/wedding';
+
 class AmbientWeddingAudio {
   constructor() {
     this.isPlaying = false;
@@ -16,22 +18,21 @@ class AmbientWeddingAudio {
   async start() {
     if (this.isPlaying) return true;
 
-    // First try custom /music.mp3 if user added one to public/
-    try {
-      const res = await fetch('/music.mp3', { method: 'HEAD' });
-      if (res.ok && res.headers.get('content-type')?.includes('audio')) {
+    // Play custom MP3 only if configured in src/data/wedding.js
+    if (WEDDING_DATA.customMusicUrl) {
+      try {
         this.useCustomFile = true;
         if (!this.audioEl) {
-          this.audioEl = new Audio('/music.mp3');
+          this.audioEl = new Audio(WEDDING_DATA.customMusicUrl);
           this.audioEl.loop = true;
           this.audioEl.volume = 0.45;
         }
         await this.audioEl.play();
         this.isPlaying = true;
         return true;
+      } catch {
+        this.useCustomFile = false;
       }
-    } catch {
-      // Fallback to gentle synthesized instrumental
     }
 
     return this.startSynth();

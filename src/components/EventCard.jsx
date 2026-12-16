@@ -73,7 +73,7 @@ export default function EventCard({ event, index }) {
           className="btn-primary-outline"
         >
           <Navigation size={14} />
-          <span>Get Directions</span>
+          <span>Directions</span>
         </a>
         <button
           type="button"
@@ -81,7 +81,7 @@ export default function EventCard({ event, index }) {
           onClick={() => downloadCalendarFile(event)}
         >
           <CalendarPlus size={14} />
-          <span>Add to Calendar</span>
+          <span>Save Date</span>
         </button>
       </div>
     </article>
