@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Volume2, VolumeX, RotateCcw, Share2, Download, Check } from 'lucide-react';
+import { Volume2, VolumeX, RotateCcw, Share2, Download, Check, X } from 'lucide-react';
 import { WEDDING_DATA, getVisibleEvents } from './data/wedding';
 import { weddingAudio } from './utils/ambientMusic';
 import { downloadInvitationCard } from './utils/downloadCard';
@@ -17,6 +17,7 @@ export default function App() {
   const [linksModalOpen, setLinksModalOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [cardPreview, setCardPreview] = useState(null);
 
   const visibleEvents = useMemo(() => getVisibleEvents(WEDDING_DATA.events), []);
 
@@ -60,12 +61,26 @@ export default function App() {
     if (downloading) return;
     setDownloading(true);
     try {
-      await downloadInvitationCard(visibleEvents);
-      setDownloaded(true);
-      window.setTimeout(() => setDownloaded(false), 2600);
+      const result = await downloadInvitationCard(visibleEvents);
+      if (result && result.method === 'preview') {
+        setCardPreview(result);
+      } else if (result && result.method !== 'cancelled') {
+        setDownloaded(true);
+        window.setTimeout(() => setDownloaded(false), 2600);
+        if (result.url && !result.isDataUrl) {
+          window.setTimeout(() => URL.revokeObjectURL(result.url), 10000);
+        }
+      }
     } finally {
       setDownloading(false);
     }
+  };
+
+  const closeCardPreview = () => {
+    if (cardPreview?.url && !cardPreview.isDataUrl) {
+      URL.revokeObjectURL(cardPreview.url);
+    }
+    setCardPreview(null);
   };
 
   return (
@@ -213,6 +228,59 @@ export default function App() {
         isOpen={linksModalOpen}
         onClose={() => setLinksModalOpen(false)}
       />
+
+      {/* Universal iPhone / Android / In-App Browser Card Preview & Save Modal */}
+      {cardPreview && (
+        <div
+          className="modal-backdrop"
+          onClick={closeCardPreview}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Save Invitation Card"
+        >
+          <div
+            className="modal-card card-preview-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div className="modal-title-group">
+                <Download size={18} />
+                <h3>Save Invitation Card</h3>
+              </div>
+              <button
+                type="button"
+                className="modal-close"
+                onClick={closeCardPreview}
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p className="modal-intro">
+              Press and hold the card below to <strong>Save to Photos</strong> on iPhone or
+              Android, or tap Download Image.
+            </p>
+
+            <div className="card-preview-frame">
+              <img
+                src={cardPreview.url}
+                alt="M. Bilal & Sana Nazeer Wedding Invitation Card"
+                className="card-preview-img"
+              />
+            </div>
+
+            <a
+              href={cardPreview.url}
+              download={cardPreview.filename}
+              className="btn-download-card card-preview-btn"
+            >
+              <Download size={16} />
+              <span>Download Image</span>
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

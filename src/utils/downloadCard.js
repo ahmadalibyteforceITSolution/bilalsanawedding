@@ -234,15 +234,57 @@ export async function downloadInvitationCard(visibleEvents = WEDDING_DATA.events
     1786
   );
 
-  // Trigger download
+  // Convert canvas to PNG Blob for universal Android, iPhone & Desktop support
   const suffix =
     visibleEvents.length === 3
       ? 'all-events'
       : visibleEvents.map((e) => e.id).join('-');
-  const link = document.createElement('a');
-  link.download = `bilal-sana-wedding-${suffix}.png`;
-  link.href = canvas.toDataURL('image/png', 1.0);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  const filename = `bilal-sana-wedding-${suffix}.png`;
+
+  const blob = await new Promise((resolve) =>
+    canvas.toBlob((b) => resolve(b), 'image/png', 1.0)
+  );
+
+  if (!blob) {
+    const dataUrl = canvas.toDataURL('image/png', 1.0);
+    return { method: 'preview', url: dataUrl, filename, isDataUrl: true };
+  }
+
+  const objectUrl = URL.createObjectURL(blob);
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+
+  // On iPhone & Android: use native Share Sheet (includes "Save Image" to Photos on iOS & Android)
+  if (isMobile && typeof File !== 'undefined' && navigator.share) {
+    try {
+      const file = new File([blob], filename, { type: 'image/png' });
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'M. Bilal & Sana Nazeer — Wedding Invitation',
+        });
+        return { method: 'share', url: objectUrl, filename };
+      }
+    } catch (err) {
+      // If user explicitly cancelled the share sheet, don't force an error
+      if (err && err.name === 'AbortError') {
+        return { method: 'cancelled', url: objectUrl, filename };
+      }
+      // Otherwise fall through to preview modal / direct download
+    }
+  }
+
+  // On Android (non-share browsers) or Desktop: trigger Blob file download
+  if (!/iPhone|iPad|iPod/i.test(navigator.userAgent || '')) {
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = objectUrl;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return { method: 'download', url: objectUrl, filename, blob };
+  }
+
+  // Fallback for iOS browsers without Web Share (e.g. WhatsApp/Instagram in-app browser)
+  return { method: 'preview', url: objectUrl, filename, blob };
 }

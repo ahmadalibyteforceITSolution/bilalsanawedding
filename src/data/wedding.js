@@ -16,7 +16,7 @@ export const WEDDING_DATA = {
   // ISO target for countdown (Rasm-e-Hina start, PKT +05:00)
   countdownTarget: '2027-01-01T19:00:00+05:00',
   // Wedding music file in public/wedding-music.mp3
-  customMusicUrl: '/wedding-music.mp3?v=2',
+  customMusicUrl: '/wedding-music.mp3?v=3',
   events: [
     {
       id: 'mehndi',

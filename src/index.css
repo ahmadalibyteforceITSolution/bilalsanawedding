@@ -1303,3 +1303,33 @@ body {
   background: #2f6b3e;
   border-color: #2f6b3e;
 }
+
+.card-preview-modal {
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-preview-frame {
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border-gold);
+  background: #f5ede0;
+  max-height: 56dvh;
+  display: flex;
+  justify-content: center;
+}
+
+.card-preview-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  -webkit-touch-callout: default;
+}
+
+.card-preview-btn {
+  width: 100%;
+  text-decoration: none;
+}
