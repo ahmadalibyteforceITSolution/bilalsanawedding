@@ -1,0 +1,155 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Volume2, VolumeX, RotateCcw, Share2 } from 'lucide-react';
+import { WEDDING_DATA, getVisibleEvents } from './data/wedding';
+import { weddingAudio } from './utils/ambientMusic';
+import GatefoldCover from './components/GatefoldCover';
+import HeroArch from './components/HeroArch';
+import Countdown from './components/Countdown';
+import EventCard from './components/EventCard';
+import RsvpSection from './components/RsvpSection';
+import GuestLinksModal from './components/GuestLinksModal';
+import { GoldDivider } from './components/MehraabOrnaments';
+
+export default function App() {
+  const [isOpening, setIsOpening] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
+  const [linksModalOpen, setLinksModalOpen] = useState(false);
+
+  const visibleEvents = useMemo(() => getVisibleEvents(WEDDING_DATA.events), []);
+
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? '' : 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  const handleOpenGatefold = async () => {
+    if (isOpening || isOpen) return;
+    setIsOpening(true);
+    // Start gentle ambient wedding music on user gesture
+    const started = await weddingAudio.start();
+    if (started) setMusicOn(true);
+
+    // Wait for the 3D gatefold doors to swing open before removing overlay
+    window.setTimeout(() => {
+      setIsOpen(true);
+      setIsOpening(false);
+    }, 1550);
+  };
+
+  const handleReplayGatefold = () => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setIsOpen(false);
+    setIsOpening(false);
+  };
+
+  const handleToggleMusic = async () => {
+    const playing = await weddingAudio.toggle();
+    setMusicOn(playing);
+  };
+
+  return (
+    <div className="wedding-shell">
+      {/* Interactive Mehraab Silk-Tassel Gatefold Cover */}
+      <GatefoldCover
+        isOpen={isOpen}
+        isOpening={isOpening}
+        onOpen={handleOpenGatefold}
+      />
+
+      {/* Floating Music Control */}
+      {isOpen && (
+        <button
+          type="button"
+          className={`floating-music-btn ${musicOn ? 'is-playing' : ''}`}
+          onClick={handleToggleMusic}
+          aria-label={musicOn ? 'Mute wedding music' : 'Play wedding music'}
+          title={musicOn ? 'Mute music' : 'Play music'}
+        >
+          {musicOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          <span className="music-label">{musicOn ? 'Music On' : 'Play Music'}</span>
+        </button>
+      )}
+
+      {/* Main Invitation Canvas */}
+      <main className={`invitation-main ${isOpen || isOpening ? 'is-revealed' : ''}`}>
+        <HeroArch visibleEvents={visibleEvents} />
+
+        <Countdown />
+
+        {/* Wedding Ceremonies Section */}
+        <section className="section-container events-section" id="events">
+          <p className="section-eyebrow">Wedding Itinerary</p>
+          <h2 className="section-title">The Celebrations</h2>
+          <p className="section-subtitle">
+            {visibleEvents.length === 3
+              ? 'Three cherished evenings of tradition, joy, and togetherness.'
+              : `We warmly look forward to celebrating with you at ${visibleEvents
+                  .map((e) => e.title)
+                  .join(' & ')}.`}
+          </p>
+
+          <div className={`events-grid events-count-${visibleEvents.length}`}>
+            {visibleEvents.map((event, idx) => (
+              <EventCard key={event.id} event={event} index={idx} />
+            ))}
+          </div>
+
+          <GoldDivider />
+        </section>
+
+        {/* Family & Warm Note */}
+        <section className="section-container blessing-section">
+          <div className="blessing-box">
+            <p className="blessing-arabic" lang="ar" dir="rtl">
+              بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
+            </p>
+            <p className="blessing-translation">
+              “May Allah bless both of you, shower His blessings upon you, and unite you in
+              goodness.”
+            </p>
+            <p className="blessing-family">
+              With love &amp; prayers — <strong>The Family of Mr. &amp; Mrs. Akhtar Bhutta (Late)</strong>
+            </p>
+          </div>
+        </section>
+
+        {/* RSVP Section */}
+        <RsvpSection visibleEvents={visibleEvents} />
+
+        {/* Footer */}
+        <footer className="invitation-footer">
+          <p className="footer-monogram">B &amp; S</p>
+          <p className="footer-names">M. Bilal &amp; Sana Nazeer · January 2027 · Lahore</p>
+
+          <div className="footer-tools">
+            <button
+              type="button"
+              className="footer-tool-btn"
+              onClick={handleReplayGatefold}
+            >
+              <RotateCcw size={14} />
+              <span>Replay Gatefold</span>
+            </button>
+
+            <button
+              type="button"
+              className="footer-tool-btn"
+              onClick={() => setLinksModalOpen(true)}
+            >
+              <Share2 size={14} />
+              <span>Guest List Links</span>
+            </button>
+          </div>
+        </footer>
+      </main>
+
+      <GuestLinksModal
+        isOpen={linksModalOpen}
+        onClose={() => setLinksModalOpen(false)}
+      />
+    </div>
+  );
+}
