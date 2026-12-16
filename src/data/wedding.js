@@ -15,8 +15,8 @@ export const WEDDING_DATA = {
   city: 'Lahore, Pakistan',
   // ISO target for countdown (Rasm-e-Hina start, PKT +05:00)
   countdownTarget: '2027-01-01T19:00:00+05:00',
-  // Optional: drop your own MP3 in public/music.mp3 and set customMusicUrl: '/music.mp3'
-  customMusicUrl: '',
+  // Wedding music file in public/wedding-music.mp3
+  customMusicUrl: '/wedding-music.mp3',
   events: [
     {
       id: 'mehndi',

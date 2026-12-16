@@ -18,14 +18,15 @@ class AmbientWeddingAudio {
   async start() {
     if (this.isPlaying) return true;
 
-    // Play custom MP3 only if configured in src/data/wedding.js
+    // Play custom MP3 if configured in src/data/wedding.js
     if (WEDDING_DATA.customMusicUrl) {
       try {
         this.useCustomFile = true;
         if (!this.audioEl) {
           this.audioEl = new Audio(WEDDING_DATA.customMusicUrl);
           this.audioEl.loop = true;
-          this.audioEl.volume = 0.45;
+          this.audioEl.preload = 'auto';
+          this.audioEl.volume = 0.65;
         }
         await this.audioEl.play();
         this.isPlaying = true;
