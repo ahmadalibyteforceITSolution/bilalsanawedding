@@ -76,16 +76,16 @@ export default function GatefoldCover({ isOpen, isOpening, onOpen }) {
         <button
           type="button"
           className={`tassel-trigger ${isOpening ? 'tassel-release' : ''}`}
+          onClick={() => {
+            if (!isOpening) {
+              setPullY(28);
+              onOpen();
+            }
+          }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onOpen();
-            }
-          }}
           aria-label="Pull or tap the silk tassel to open the wedding invitation"
         >
           <SilkTassel pullOffset={pullY} />

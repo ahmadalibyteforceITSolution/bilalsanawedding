@@ -1,5 +1,8 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/((?!assets/|wedding-music\\.mp3|favicon\\.ico).*)",
+      "destination": "/index.html"
+    }
   ]
 }

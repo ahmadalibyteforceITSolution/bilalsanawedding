@@ -21,17 +21,24 @@ export default function App() {
   const visibleEvents = useMemo(() => getVisibleEvents(WEDDING_DATA.events), []);
 
   useEffect(() => {
+    const unsubscribe = weddingAudio.subscribe((playing) => {
+      setMusicOn(playing);
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
     document.body.style.overflow = isOpen ? '' : 'hidden';
     return () => {
       document.body.style.overflow = '';
     };
   }, [isOpen]);
 
-  const handleOpenGatefold = async () => {
+  const handleOpenGatefold = () => {
     if (isOpening || isOpen) return;
     setIsOpening(true);
-    const started = await weddingAudio.start();
-    if (started) setMusicOn(true);
+    // Start the real MP3 synchronously inside the user tap/pull gesture (required on iOS/Android)
+    weddingAudio.start();
 
     window.setTimeout(() => {
       setIsOpen(true);
@@ -45,9 +52,8 @@ export default function App() {
     setIsOpening(false);
   };
 
-  const handleToggleMusic = async () => {
-    const playing = await weddingAudio.toggle();
-    setMusicOn(playing);
+  const handleToggleMusic = () => {
+    weddingAudio.toggle();
   };
 
   const handleDownloadCard = async () => {
