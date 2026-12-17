@@ -17,6 +17,8 @@ export const WEDDING_DATA = {
   countdownTarget: '2027-01-01T18:30:00+05:00',
   // Wedding music file in public/wedding-music.mp3
   customMusicUrl: '/wedding-music.mp3?v=4',
+  // Full wedding invitation video in public/wedding-invitation.mp4
+  invitationVideoUrl: '/wedding-invitation.mp4',
   contacts: [
     { name: 'Arshad Ali', phones: ['03014370342'] },
     { name: 'Ahsan Javaid', phones: ['03036663223'] },

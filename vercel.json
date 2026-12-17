@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|wedding-music\\.mp3|favicon\\.ico).*)",
+      "source": "/((?!assets/|wedding-music\\.mp3|wedding-invitation\\.mp4|favicon\\.ico).*)",
       "destination": "/index.html"
     }
   ]
