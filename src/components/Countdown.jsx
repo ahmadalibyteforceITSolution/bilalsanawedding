@@ -11,7 +11,8 @@ function computeRemaining(targetIso) {
   return { days, hours, minutes, seconds, finished: diff === 0 };
 }
 
-export default function Countdown() {
+export default function Countdown({ visibleEvents = WEDDING_DATA.events }) {
+  const isSingleEvent = visibleEvents.length === 1;
   const [timeLeft, setTimeLeft] = useState(() =>
     computeRemaining(WEDDING_DATA.countdownTarget)
   );
@@ -32,11 +33,14 @@ export default function Countdown() {
 
   return (
     <section className="section-container countdown-section" id="countdown">
-      <p className="section-eyebrow">Counting Down to the Celebrations</p>
-      <h2 className="section-title">Save the Dates</h2>
+      <p className="section-eyebrow">
+        {isSingleEvent ? 'Counting Down to the Celebration' : 'Counting Down to the Celebrations'}
+      </p>
+      <h2 className="section-title">{isSingleEvent ? 'Save the Date' : 'Save the Dates'}</h2>
       <p className="section-subtitle">
-        With the blessings of Almighty Allah, we look forward to celebrating these joyful days with
-        you in Lahore.
+        {isSingleEvent
+          ? 'With the blessings of Almighty Allah, we look forward to celebrating this joyful day with you in Lahore.'
+          : 'With the blessings of Almighty Allah, we look forward to celebrating these joyful days with you in Lahore.'}
       </p>
 
       <div className="countdown-grid" role="timer" aria-live="off">

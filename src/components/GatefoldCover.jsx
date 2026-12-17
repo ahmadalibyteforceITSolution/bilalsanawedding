@@ -1,27 +1,41 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { GatefoldDoorArt, SilkTassel } from './MehraabOrnaments';
 
 export default function GatefoldCover({ isOpen, isOpening, onOpen }) {
   const [pullY, setPullY] = useState(0);
   const dragRef = useRef({ active: false, startY: 0, moved: false });
+  const triggeredRef = useRef(false);
+
+  useEffect(() => {
+    if (!isOpen && !isOpening) {
+      triggeredRef.current = false;
+      setPullY(0);
+    }
+  }, [isOpen, isOpening]);
 
   if (isOpen) return null;
 
+  const triggerOpen = (offset) => {
+    if (triggeredRef.current || isOpening) return;
+    triggeredRef.current = true;
+    setPullY(offset);
+    onOpen();
+  };
+
   const handlePointerDown = (e) => {
-    if (isOpening) return;
+    if (triggeredRef.current || isOpening) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = { active: true, startY: e.clientY, moved: false };
   };
 
   const handlePointerMove = (e) => {
-    if (!dragRef.current.active || isOpening) return;
+    if (!dragRef.current.active || triggeredRef.current || isOpening) return;
     const delta = Math.max(0, Math.min(82, e.clientY - dragRef.current.startY));
     if (delta > 6) dragRef.current.moved = true;
     setPullY(delta);
     if (delta >= 52) {
       dragRef.current.active = false;
-      setPullY(64);
-      onOpen();
+      triggerOpen(64);
     }
   };
 
@@ -30,11 +44,9 @@ export default function GatefoldCover({ isOpen, isOpening, onOpen }) {
     const wasTap = !dragRef.current.moved || pullY < 18;
     dragRef.current.active = false;
     if (wasTap) {
-      setPullY(28);
-      onOpen();
+      triggerOpen(28);
     } else if (pullY >= 34) {
-      setPullY(64);
-      onOpen();
+      triggerOpen(64);
     } else {
       setPullY(0);
     }
@@ -77,10 +89,7 @@ export default function GatefoldCover({ isOpen, isOpening, onOpen }) {
           type="button"
           className={`tassel-trigger ${isOpening ? 'tassel-release' : ''}`}
           onClick={() => {
-            if (!isOpening) {
-              setPullY(28);
-              onOpen();
-            }
+            triggerOpen(28);
           }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}

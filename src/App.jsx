@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, RotateCcw, Share2, Download, Check, X } from 'lucide-react';
 import { WEDDING_DATA, getVisibleEvents } from './data/wedding';
 import { weddingAudio } from './utils/ambientMusic';
@@ -18,6 +18,8 @@ export default function App() {
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [cardPreview, setCardPreview] = useState(null);
+  const openingRef = useRef(false);
+  const openTimerRef = useRef(null);
 
   const visibleEvents = useMemo(() => getVisibleEvents(WEDDING_DATA.events), []);
 
@@ -25,7 +27,13 @@ export default function App() {
     const unsubscribe = weddingAudio.subscribe((playing) => {
       setMusicOn(playing);
     });
-    return unsubscribe;
+    weddingAudio.tryAutoplay();
+    return () => {
+      unsubscribe();
+      if (openTimerRef.current) {
+        window.clearTimeout(openTimerRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -36,18 +44,26 @@ export default function App() {
   }, [isOpen]);
 
   const handleOpenGatefold = () => {
-    if (isOpening || isOpen) return;
+    if (openingRef.current || isOpening || isOpen) return;
+    openingRef.current = true;
     setIsOpening(true);
     // Start the real MP3 synchronously inside the user tap/pull gesture (required on iOS/Android)
     weddingAudio.start();
 
-    window.setTimeout(() => {
+    openTimerRef.current = window.setTimeout(() => {
       setIsOpen(true);
       setIsOpening(false);
+      openingRef.current = false;
+      openTimerRef.current = null;
     }, 1550);
   };
 
   const handleReplayGatefold = () => {
+    if (openTimerRef.current) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    openingRef.current = false;
     window.scrollTo({ top: 0, behavior: 'instant' });
     setIsOpen(false);
     setIsOpening(false);
@@ -113,6 +129,7 @@ export default function App() {
           <button
             type="button"
             className={`floating-music-btn ${musicOn ? 'is-playing' : ''}`}
+            data-music-toggle="true"
             onClick={handleToggleMusic}
             aria-label={musicOn ? 'Mute wedding music' : 'Play wedding music'}
             title={musicOn ? 'Mute music' : 'Play music'}
@@ -127,12 +144,14 @@ export default function App() {
       <main className={`invitation-main ${isOpen || isOpening ? 'is-revealed' : ''}`}>
         <HeroArch visibleEvents={visibleEvents} />
 
-        <Countdown />
+        <Countdown visibleEvents={visibleEvents} />
 
         {/* Wedding Ceremonies Section */}
         <section className="section-container events-section" id="events">
           <p className="section-eyebrow">Wedding Itinerary</p>
-          <h2 className="section-title">The Celebrations</h2>
+          <h2 className="section-title">
+            {visibleEvents.length === 1 ? 'The Celebration' : 'The Celebrations'}
+          </h2>
           <p className="section-subtitle">
             {visibleEvents.length === 3
               ? 'Three cherished celebrations of tradition, joy, and togetherness.'

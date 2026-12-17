@@ -3,8 +3,9 @@ import { ChevronDown } from 'lucide-react';
 import { MarbleArchArtwork } from './MehraabOrnaments';
 import { WEDDING_DATA } from '../data/wedding';
 
-export default function HeroArch() {
+export default function HeroArch({ visibleEvents = WEDDING_DATA.events }) {
   const dateDisplay = WEDDING_DATA.dateRange.toUpperCase();
+  const isSingleEvent = visibleEvents.length === 1;
 
   return (
     <section className="hero-section" id="top">
@@ -44,7 +45,7 @@ export default function HeroArch() {
         </div>
 
         <a href="#countdown" className="hero-scroll-cue" aria-label="Scroll to wedding details">
-          <span>Scroll for Events</span>
+          <span>{isSingleEvent ? 'Scroll for Event' : 'Scroll for Events'}</span>
           <ChevronDown size={16} />
         </a>
       </div>
