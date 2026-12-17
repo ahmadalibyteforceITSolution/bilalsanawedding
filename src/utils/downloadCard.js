@@ -121,7 +121,7 @@ export async function downloadInvitationCard(visibleEvents = WEDDING_DATA.events
   });
 
   const contacts = WEDDING_DATA.contacts || [];
-  const headerBottomY = 720;
+  const headerBottomY = 724;
   const eventGap = 24;
   const totalEventsH =
     eventLayouts.reduce((sum, item) => sum + item.height, 0) +
@@ -210,59 +210,59 @@ export async function downloadInvitationCard(visibleEvents = WEDDING_DATA.events
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  // 4. Bismillah
+  // 4. Bismillah (positioned higher inside arch apex)
   ctx.fillStyle = '#8f6a2d';
-  ctx.font = '400 36px "Amiri", Georgia, serif';
-  ctx.fillText(WEDDING_DATA.bismillah, width / 2, 198);
+  ctx.font = '400 32px "Amiri", Georgia, serif';
+  ctx.fillText(WEDDING_DATA.bismillah, width / 2, 180);
 
-  // 5. Blessing / Dua below Bismillah
-  ctx.fillStyle = '#8f6a2d';
-  ctx.font = '400 26px "Amiri", Georgia, serif';
+  // 5. Blessing / Dua below Bismillah (darker, bold font with clear vertical gap)
+  ctx.fillStyle = '#4a2e14';
+  ctx.font = '700 26px "Amiri", Georgia, serif';
   ctx.fillText(
     'بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ',
     width / 2,
-    244
+    246
   );
 
-  ctx.fillStyle = '#5c4738';
-  ctx.font = 'italic 400 20px "Cormorant Garamond", Georgia, serif';
+  ctx.fillStyle = '#4a382c';
+  ctx.font = 'italic 500 20px "Cormorant Garamond", Georgia, serif';
   const duaLines = wrapText(
     ctx,
     '“May Allah bless both of you, shower His blessings upon you, and unite you in goodness.”',
     540
   );
   duaLines.forEach((line, idx) => {
-    ctx.fillText(line, width / 2, 276 + idx * 24);
+    ctx.fillText(line, width / 2, 282 + idx * 24);
   });
 
   // 6. Hosts & invitation line
   ctx.fillStyle = '#6d1828';
   ctx.font = '700 28px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(WEDDING_DATA.hosts.toUpperCase(), width / 2, 348);
+  ctx.fillText(WEDDING_DATA.hosts.toUpperCase(), width / 2, 356);
 
   ctx.fillStyle = '#6c5746';
   ctx.font = 'italic 400 25px "Cormorant Garamond", Georgia, serif';
   const inviteLines = wrapText(ctx, WEDDING_DATA.inviteLine, 660);
   inviteLines.forEach((line, idx) => {
-    ctx.fillText(line, width / 2, 386 + idx * 30);
+    ctx.fillText(line, width / 2, 394 + idx * 30);
   });
 
   // 7. Couple Names
   ctx.fillStyle = '#6d1828';
   ctx.font = '400 104px "Great Vibes", "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(WEDDING_DATA.groom.name, width / 2, 496);
+  ctx.fillText(WEDDING_DATA.groom.name, width / 2, 502);
 
   ctx.fillStyle = '#8b6629';
   ctx.font = 'italic 600 24px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('WITH', width / 2, 556);
+  ctx.fillText('WITH', width / 2, 562);
 
   ctx.fillStyle = '#6d1828';
   ctx.font = '400 104px "Great Vibes", "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(WEDDING_DATA.bride.name, width / 2, 622);
+  ctx.fillText(WEDDING_DATA.bride.name, width / 2, 628);
 
   ctx.fillStyle = '#6c5746';
   ctx.font = '500 24px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(`(${WEDDING_DATA.bride.parents})`, width / 2, 678);
+  ctx.fillText(`(${WEDDING_DATA.bride.parents})`, width / 2, 684);
 
   // Gold horizontal divider with center diamond
   const drawDivider = (y) => {
