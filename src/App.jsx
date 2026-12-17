@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, VolumeX, RotateCcw, Share2, Download, Check, X } from 'lucide-react';
+import { Volume2, VolumeX, RotateCcw, Share2, Download, Video, Check, X } from 'lucide-react';
 import { WEDDING_DATA, getVisibleEvents } from './data/wedding';
 import { weddingAudio } from './utils/ambientMusic';
 import { downloadInvitationCard } from './utils/downloadCard';
@@ -18,6 +18,8 @@ export default function App() {
   const [linksModalOpen, setLinksModalOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [downloadingVideo, setDownloadingVideo] = useState(false);
+  const [videoDownloaded, setVideoDownloaded] = useState(false);
   const [cardPreview, setCardPreview] = useState(null);
   const openingRef = useRef(false);
   const openTimerRef = useRef(null);
@@ -74,23 +76,16 @@ export default function App() {
     weddingAudio.toggle();
   };
 
+  const hasInvitationVideo = Boolean(
+    WEDDING_DATA.invitationVideoUrl && visibleEvents.length === 3
+  );
+
   const handleDownloadCard = async (eventsOverride = null) => {
     if (downloading) return;
     setDownloading(true);
     try {
-      const isSingleOverride = Array.isArray(eventsOverride);
-      const targetEvents = isSingleOverride ? eventsOverride : visibleEvents;
-      const shouldDownloadVideo =
-        !isSingleOverride &&
-        targetEvents.length === 3 &&
-        Boolean(WEDDING_DATA.invitationVideoUrl);
-
-      const result = shouldDownloadVideo
-        ? await downloadInvitationVideo(
-            WEDDING_DATA.invitationVideoUrl,
-            'bilal-sana-wedding-invitation.mp4'
-          )
-        : await downloadInvitationCard(targetEvents);
+      const targetEvents = Array.isArray(eventsOverride) ? eventsOverride : visibleEvents;
+      const result = await downloadInvitationCard(targetEvents);
 
       if (result && result.method === 'preview') {
         setCardPreview(result);
@@ -103,6 +98,25 @@ export default function App() {
       }
     } finally {
       setDownloading(false);
+    }
+  };
+
+  const handleDownloadVideo = async () => {
+    if (downloadingVideo || !hasInvitationVideo) return;
+    setDownloadingVideo(true);
+    try {
+      const result = await downloadInvitationVideo(
+        WEDDING_DATA.invitationVideoUrl,
+        'bilal-sana-wedding-invitation.mp4'
+      );
+      if (result && result.method === 'preview') {
+        setCardPreview(result);
+      } else if (result && result.method !== 'cancelled') {
+        setVideoDownloaded(true);
+        window.setTimeout(() => setVideoDownloaded(false), 2600);
+      }
+    } finally {
+      setDownloadingVideo(false);
     }
   };
 
@@ -128,7 +142,7 @@ export default function App() {
           <button
             type="button"
             className="floating-music-btn"
-            onClick={handleDownloadCard}
+            onClick={() => handleDownloadCard()}
             disabled={downloading}
             aria-label="Download wedding invitation card"
             title="Download Invitation Card"
@@ -138,6 +152,22 @@ export default function App() {
               {downloaded ? 'Saved!' : downloading ? 'Saving...' : 'Download Card'}
             </span>
           </button>
+
+          {hasInvitationVideo && (
+            <button
+              type="button"
+              className="floating-music-btn"
+              onClick={handleDownloadVideo}
+              disabled={downloadingVideo}
+              aria-label="Download wedding invitation video"
+              title="Download Invitation Video"
+            >
+              {videoDownloaded ? <Check size={17} /> : <Video size={17} />}
+              <span className="music-label">
+                {videoDownloaded ? 'Saved!' : downloadingVideo ? 'Saving...' : 'Download Video'}
+              </span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -196,12 +226,24 @@ export default function App() {
             <button
               type="button"
               className="footer-tool-btn"
-              onClick={handleDownloadCard}
+              onClick={() => handleDownloadCard()}
               disabled={downloading}
             >
               <Download size={14} />
               <span>Download Card</span>
             </button>
+
+            {hasInvitationVideo && (
+              <button
+                type="button"
+                className="footer-tool-btn"
+                onClick={handleDownloadVideo}
+                disabled={downloadingVideo}
+              >
+                <Video size={14} />
+                <span>Download Video</span>
+              </button>
+            )}
 
             <button
               type="button"
