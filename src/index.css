@@ -573,13 +573,22 @@ body {
 
 @media (max-width: 480px) {
   .hero-arch-content {
-    padding: 25% 15% 0;
+    padding: 29% 16% 0;
+  }
+  .hero-hosts {
+    max-width: 195px;
+    font-size: 0.72rem;
+    line-height: 1.32;
+  }
+  .hero-invite-copy {
+    max-width: 225px;
+    font-size: 0.78rem;
   }
   .hero-couple-name {
-    font-size: clamp(2.15rem, 8.5vw, 2.75rem);
+    font-size: clamp(2.1rem, 8.2vw, 2.65rem);
   }
   .hero-blessing-block {
-    margin-top: 8px;
+    margin-top: 6px;
     padding: 4px 4px 0;
   }
 }
