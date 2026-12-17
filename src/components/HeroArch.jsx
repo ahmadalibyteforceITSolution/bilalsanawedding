@@ -12,6 +12,10 @@ export default function HeroArch() {
         <MarbleArchArtwork />
 
         <div className="hero-arch-content">
+          <p className="hero-bismillah" lang="ar" dir="rtl">
+            {WEDDING_DATA.bismillah}
+          </p>
+
           <div className="hero-blessing-block">
             <p className="hero-blessing-arabic" lang="ar" dir="rtl">
               بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
@@ -21,10 +25,6 @@ export default function HeroArch() {
               goodness.”
             </p>
           </div>
-
-          <p className="hero-bismillah" lang="ar" dir="rtl">
-            {WEDDING_DATA.bismillah}
-          </p>
 
           <p className="hero-hosts">{WEDDING_DATA.hosts}</p>
           <p className="hero-invite-copy">{WEDDING_DATA.inviteLine}</p>
