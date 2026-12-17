@@ -101,7 +101,7 @@ export default function EventCard({ event, index, onDownloadSingle }) {
         <div className="event-contacts-box">
           <div className="event-contacts-header">
             <Phone size={13} />
-            <span>RSVP / Contact</span>
+            <span>We Look Forward to Welcoming You</span>
           </div>
           <ul className="event-contacts-list">
             {WEDDING_DATA.contacts.map((contact) => (

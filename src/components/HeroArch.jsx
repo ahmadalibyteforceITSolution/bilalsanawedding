@@ -12,6 +12,16 @@ export default function HeroArch() {
         <MarbleArchArtwork />
 
         <div className="hero-arch-content">
+          <div className="hero-blessing-block">
+            <p className="hero-blessing-arabic" lang="ar" dir="rtl">
+              بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
+            </p>
+            <p className="hero-blessing-translation">
+              “May Allah bless both of you, shower His blessings upon you, and unite you in
+              goodness.”
+            </p>
+          </div>
+
           <p className="hero-bismillah" lang="ar" dir="rtl">
             {WEDDING_DATA.bismillah}
           </p>
@@ -30,20 +40,6 @@ export default function HeroArch() {
             <span className="hero-meta-date">{dateDisplay}</span>
             <span className="hero-meta-sep">•</span>
             <span className="hero-meta-city">{WEDDING_DATA.city.toUpperCase()}</span>
-          </div>
-
-          <div className="hero-blessing-block">
-            <p className="hero-blessing-arabic" lang="ar" dir="rtl">
-              بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
-            </p>
-            <p className="hero-blessing-translation">
-              “May Allah bless both of you, shower His blessings upon you, and unite you in
-              goodness.”
-            </p>
-            <p className="hero-blessing-family">
-              With love &amp; prayers —{' '}
-              <strong>The Family of Mr. &amp; Mrs. Akhtar Bhutta (Late)</strong>
-            </p>
           </div>
         </div>
 
