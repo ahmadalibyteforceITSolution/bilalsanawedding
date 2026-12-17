@@ -1,6 +1,6 @@
 import React from 'react';
-import { Calendar, Clock, MapPin, Navigation, CalendarPlus, Download } from 'lucide-react';
-import { downloadCalendarFile } from '../data/wedding';
+import { Calendar, Clock, MapPin, Navigation, CalendarPlus, Download, Phone } from 'lucide-react';
+import { WEDDING_DATA, downloadCalendarFile } from '../data/wedding';
 
 export default function EventCard({ event, index, onDownloadSingle }) {
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -94,6 +94,33 @@ export default function EventCard({ event, index, onDownloadSingle }) {
           <Download size={14} />
           <span>Download {event.title} Card</span>
         </button>
+      )}
+
+      {/* RSVP / Family Contact Numbers */}
+      {WEDDING_DATA.contacts && WEDDING_DATA.contacts.length > 0 && (
+        <div className="event-contacts-box">
+          <div className="event-contacts-header">
+            <Phone size={13} />
+            <span>RSVP / Contact</span>
+          </div>
+          <ul className="event-contacts-list">
+            {WEDDING_DATA.contacts.map((contact) => (
+              <li key={contact.name} className="event-contact-row">
+                <span className="event-contact-name">{contact.name}</span>
+                <span className="event-contact-phones">
+                  {contact.phones.map((phone, pIdx) => (
+                    <React.Fragment key={phone}>
+                      {pIdx > 0 && <span className="event-contact-sep">, </span>}
+                      <a href={`tel:${phone}`} className="event-contact-link">
+                        {phone}
+                      </a>
+                    </React.Fragment>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </article>
   );

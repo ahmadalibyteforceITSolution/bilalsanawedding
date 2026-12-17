@@ -14,9 +14,15 @@ export const WEDDING_DATA = {
   dateRange: '01 – 03 January 2027',
   city: 'Lahore, Pakistan',
   // ISO target for countdown (Rasm-e-Hina start, PKT +05:00)
-  countdownTarget: '2027-01-01T19:00:00+05:00',
+  countdownTarget: '2027-01-01T18:30:00+05:00',
   // Wedding music file in public/wedding-music.mp3
   customMusicUrl: '/wedding-music.mp3?v=3',
+  contacts: [
+    { name: 'Arshad Ali', phones: ['03014370342'] },
+    { name: 'Ahsan Javaid', phones: ['03036663223', '03224136390'] },
+    { name: 'Mohsin Bhutta', phones: ['03201010167'] },
+    { name: 'M. AbuBakar', phones: ['03206235743'] },
+  ],
   events: [
     {
       id: 'mehndi',
@@ -26,11 +32,11 @@ export const WEDDING_DATA = {
       subtitle: 'Mehndi Ceremony',
       day: 'Friday',
       date: '1 January 2027',
-      isoStart: '20270101T190000',
+      isoStart: '20270101T183000',
       isoEnd: '20270101T220000',
       accent: 'mehndi',
       schedule: [
-        { label: 'Timings', time: '7:00 PM – 10:00 PM' },
+        { label: 'Timings', time: '6:30 PM – 10:00 PM' },
       ],
       venueName: 'Oralia Event Complex',
       venueAddress: 'Raiwind Road, near BNU Adda Plot, Lahore',
@@ -49,7 +55,7 @@ export const WEDDING_DATA = {
       accent: 'barat',
       schedule: [
         { label: 'Sehrabandi (at Home)', time: '11:30 AM' },
-        { label: 'Departure', time: '1:00 PM' },
+        { label: 'Departure', time: '12:30 PM' },
         { label: 'Lunch', time: '2:00 PM' },
       ],
       venueName: 'White Palace Marquee',

@@ -155,44 +155,6 @@ export default function App() {
           <GoldDivider />
         </section>
 
-        {/* Family Blessing & Download Invitation Card */}
-        <section className="section-container blessing-section">
-          <div className="blessing-box">
-            <p className="blessing-arabic" lang="ar" dir="rtl">
-              بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
-            </p>
-            <p className="blessing-translation">
-              “May Allah bless both of you, shower His blessings upon you, and unite you in
-              goodness.”
-            </p>
-            <p className="blessing-family">
-              With love &amp; prayers —{' '}
-              <strong>The Family of Mr. &amp; Mrs. Akhtar Bhutta (Late)</strong>
-            </p>
-
-            <div className="download-card-cta">
-              <button
-                type="button"
-                className="btn-download-card"
-                onClick={handleDownloadCard}
-                disabled={downloading}
-              >
-                {downloaded ? <Check size={17} /> : <Download size={17} />}
-                <span>
-                  {downloaded
-                    ? 'Invitation Card Downloaded'
-                    : downloading
-                      ? 'Preparing Card...'
-                      : 'Download Invitation Card'}
-                </span>
-              </button>
-              <p className="download-card-note">
-                Saves a high-resolution invitation image to your device for easy sharing
-              </p>
-            </div>
-          </div>
-        </section>
-
         {/* Footer */}
         <footer className="invitation-footer">
           <p className="footer-monogram">B &amp; S</p>
