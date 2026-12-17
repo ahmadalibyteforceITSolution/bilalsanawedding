@@ -1,14 +1,20 @@
 import { WEDDING_DATA } from '../data/wedding';
 
 // Pure file-based audio controller — plays ONLY the uploaded wedding MP3.
-// Zero synthesized/dummy fallback audio.
+// Autoplays by default on load, and unlocks on the very first user gesture if
+// the browser's autoplay policy defers playback.
 
 class WeddingMusicPlayer {
   constructor() {
     this.audioEl = null;
     this.listeners = new Set();
+    this.userMuted = false;
+    this.unlockBound = false;
+    this.handleUnlock = this.handleUnlock.bind(this);
+
     if (typeof window !== 'undefined') {
       this.initAudio();
+      this.tryAutoplay();
     }
   }
 
@@ -16,12 +22,16 @@ class WeddingMusicPlayer {
     if (this.audioEl || !WEDDING_DATA.customMusicUrl) return;
     const audio = new Audio(WEDDING_DATA.customMusicUrl);
     audio.loop = true;
+    audio.autoplay = true;
     audio.preload = 'auto';
     audio.volume = 0.75;
     audio.setAttribute('playsinline', '');
 
     const notify = () => {
       const playing = !audio.paused && !audio.ended;
+      if (playing) {
+        this.removeUnlockListeners();
+      }
       this.listeners.forEach((cb) => cb(playing));
     };
 
@@ -33,8 +43,57 @@ class WeddingMusicPlayer {
     this.audioEl = audio;
   }
 
+  addUnlockListeners() {
+    if (this.unlockBound || typeof window === 'undefined') return;
+    this.unlockBound = true;
+    window.addEventListener('pointerdown', this.handleUnlock, { passive: true, capture: true });
+    window.addEventListener('touchstart', this.handleUnlock, { passive: true, capture: true });
+    window.addEventListener('click', this.handleUnlock, { passive: true, capture: true });
+    window.addEventListener('keydown', this.handleUnlock, { passive: true, capture: true });
+  }
+
+  removeUnlockListeners() {
+    if (!this.unlockBound || typeof window === 'undefined') return;
+    this.unlockBound = false;
+    window.removeEventListener('pointerdown', this.handleUnlock, { capture: true });
+    window.removeEventListener('touchstart', this.handleUnlock, { capture: true });
+    window.removeEventListener('click', this.handleUnlock, { capture: true });
+    window.removeEventListener('keydown', this.handleUnlock, { capture: true });
+  }
+
+  handleUnlock() {
+    if (this.userMuted) {
+      this.removeUnlockListeners();
+      return;
+    }
+    this.start();
+  }
+
+  tryAutoplay() {
+    if (this.userMuted) return;
+    this.initAudio();
+    if (!this.audioEl) return;
+
+    try {
+      const playPromise = this.audioEl.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            this.removeUnlockListeners();
+          })
+          .catch(() => {
+            // Browser blocked autoplay before interaction — start on very first tap/click/key
+            this.addUnlockListeners();
+          });
+      }
+    } catch {
+      this.addUnlockListeners();
+    }
+  }
+
   subscribe(callback) {
     this.listeners.add(callback);
+    callback(this.isPlaying);
     return () => this.listeners.delete(callback);
   }
 
@@ -44,24 +103,38 @@ class WeddingMusicPlayer {
 
   // Must be called directly inside a user gesture handler for mobile browsers
   start() {
+    this.userMuted = false;
     this.initAudio();
     if (!this.audioEl) return Promise.resolve(false);
-    if (!this.audioEl.paused) return Promise.resolve(true);
+    if (!this.audioEl.paused) {
+      this.removeUnlockListeners();
+      return Promise.resolve(true);
+    }
 
     try {
       const playPromise = this.audioEl.play();
       if (playPromise && typeof playPromise.then === 'function') {
         return playPromise
-          .then(() => true)
-          .catch(() => false);
+          .then(() => {
+            this.removeUnlockListeners();
+            return true;
+          })
+          .catch(() => {
+            this.addUnlockListeners();
+            return false;
+          });
       }
+      this.removeUnlockListeners();
       return Promise.resolve(true);
     } catch {
+      this.addUnlockListeners();
       return Promise.resolve(false);
     }
   }
 
   stop() {
+    this.userMuted = true;
+    this.removeUnlockListeners();
     if (!this.audioEl) return;
     this.audioEl.pause();
   }
